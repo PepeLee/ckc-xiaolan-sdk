@@ -4,31 +4,103 @@
     <meta charset="UTF-8" />
     <title>iframe 子页面 - ckc-xiaolan-sdk 示例</title>
     <style>
-      body { font-family: system-ui, sans-serif; margin: 24px; }
-      button { margin-right: 8px; padding: 6px 12px; }
+      body { font-family: system-ui, sans-serif; margin: 24px; color: #24292f; }
+      h2 { margin-top: 0; }
+      section { margin-bottom: 20px; padding: 12px 16px; border: 1px solid #d0d7de; border-radius: 6px; }
+      h3 { margin: 0 0 8px; font-size: 15px; }
+      p { margin: 6px 0; font-size: 13px; color: #57606a; }
+      pre { margin: 8px 0; padding: 8px 12px; background: #f6f8fa; border-radius: 6px; font-size: 12px; overflow-x: auto; }
+      button { margin: 4px 8px 4px 0; padding: 6px 12px; cursor: pointer; }
+      button:disabled { cursor: not-allowed; opacity: 0.5; }
+      #status-ok { color: #1a7f37; font-weight: 600; }
+      #status-destroyed { color: #cf222e; font-weight: 600; }
+      #log { min-height: 60px; padding: 12px; background: #f6f8fa; border-radius: 6px; font-size: 12px; white-space: pre-wrap; }
     </style>
   </head>
   <body>
-    <h2>iframe 子页面</h2>
-    <button id="menu1">切换到「用户管理」</button>
-    <button id="menu2">切换到「角色管理」</button>
+    <h2>iframe 子页面 — SDK 使用示例</h2>
 
-    <!-- UMD 引入方式 -->
+    <section>
+      <h3>1. 创建实例：createXiaolanSdk(options)</h3>
+      <pre>const sdk = CkcXiaolanSdk.createXiaolanSdk({
+  targetOrigin: '*',   // 生产环境请指定父页面 origin
+  channel: 'demo',     // 消息通道标识
+});</pre>
+      <p>
+        当前状态：
+        <span id="status-ok">已创建（channel: demo）</span>
+        <span id="status-destroyed" hidden>已销毁</span>
+      </p>
+    </section>
+
+    <section>
+      <h3>2. 菜单变动：sdk.notifyMenuChange(payload)</h3>
+      <p>点击菜单项，向父页面发送 type 为 'menu-change' 的消息（payload.menuId 必填）：</p>
+      <button id="menu1">切换到「用户管理」</button>
+      <button id="menu2">切换到「角色管理」</button>
+      <button id="menu3">自定义载荷</button>
+      <button id="menu-invalid">缺少 menuId（触发校验）</button>
+    </section>
+
+    <section>
+      <h3>3. 生命周期：sdk.destroy()</h3>
+      <p>销毁后实例不再发送消息；可重新创建继续使用：</p>
+      <button id="destroy">销毁实例</button>
+      <button id="recreate">重新创建实例</button>
+    </section>
+
+    <section>
+      <h3>发送日志</h3>
+      <div id="log">（暂无发送记录）</div>
+    </section>
+
+    <!-- UMD 引入方式：全局变量 CkcXiaolanSdk -->
     <script src="../dist/xiaolan-sdk.umd.js"></script>
     <script>
-      // 实例化 SDK（UMD 全局变量为 CkcXiaolanSdk）
-      const sdk = CkcXiaolanSdk.createXiaolanSdk({
-        // 生产环境请指定父页面 origin，如 'https://parent.example.com'
-        targetOrigin: '*',
-        channel: 'demo',
-      });
+      // ---------------------------------------------------------------
+      // npm / ESM 等价用法（本示例用 UMD，实际项目中推荐 npm 安装）：
+      //
+      //   import { createXiaolanSdk } from 'ckc-xiaolan-sdk';
+      //
+      // ---------------------------------------------------------------
 
+      const logEl = document.getElementById('log');
+      const statusOk = document.getElementById('status-ok');
+      const statusDestroyed = document.getElementById('status-destroyed');
+      const menuButtons = ['menu1', 'menu2', 'menu3', 'menu-invalid'].map((id) =>
+        document.getElementById(id),
+      );
+
+      let sdk = null;
+
+      function log(text) {
+        const time = new Date().toLocaleTimeString();
+        const line = `[${time}] ${text}`;
+        logEl.textContent = logEl.textContent === '（暂无发送记录）' ? line : line + '\n' + logEl.textContent;
+      }
+
+      function createSdk() {
+        sdk = CkcXiaolanSdk.createXiaolanSdk({
+          targetOrigin: '*', // 生产环境请指定父页面 origin，如 'https://parent.example.com'
+          channel: 'demo',
+        });
+        statusOk.hidden = false;
+        statusDestroyed.hidden = true;
+        menuButtons.forEach((btn) => (btn.disabled = false));
+        log('已创建实例（channel: demo）');
+      }
+
+      // 1. 创建实例
+      createSdk();
+
+      // 2. 菜单变动 → 向父页面发送消息
       document.getElementById('menu1').addEventListener('click', () => {
         sdk.notifyMenuChange({
           menuId: 'user-mgmt',
           menuName: '用户管理',
           path: ['系统管理', '用户管理'],
         });
+        log('notifyMenuChange → 用户管理（user-mgmt）');
       });
 
       document.getElementById('menu2').addEventListener('click', () => {
@@ -37,6 +109,40 @@
           menuName: '角色管理',
           path: ['系统管理', '角色管理'],
         });
+        log('notifyMenuChange → 角色管理（role-mgmt）');
+      });
+
+      document.getElementById('menu3').addEventListener('click', () => {
+        // payload 支持任意扩展字段
+        sdk.notifyMenuChange({
+          menuId: 'custom-page',
+          menuName: '自定义页面',
+          extra: { from: 'child.html', version: 1 },
+        });
+        log('notifyMenuChange → 自定义载荷（custom-page）');
+      });
+
+      document.getElementById('menu-invalid').addEventListener('click', () => {
+        // 缺少 menuId 会抛出 TypeError，业务侧可 try/catch 捕获
+        try {
+          sdk.notifyMenuChange({ menuName: '缺少 menuId' });
+          log('notifyMenuChange → （不应到达此处）');
+        } catch (err) {
+          log('校验失败（符合预期）：' + err.message);
+        }
+      });
+
+      // 3. 销毁 / 重新创建
+      document.getElementById('destroy').addEventListener('click', () => {
+        sdk.destroy();
+        statusOk.hidden = true;
+        statusDestroyed.hidden = false;
+        menuButtons.forEach((btn) => (btn.disabled = true));
+        log('已销毁实例，之后调用不会再发送消息');
+      });
+
+      document.getElementById('recreate').addEventListener('click', () => {
+        createSdk();
       });
     </script>
   </body>

@@ -115,10 +115,34 @@ window.addEventListener('message', (event) => {
 
 ## 示例
 
-`examples/` 目录提供了一对父子页面的完整示例（先执行 `npm run build` 生成 `dist/`，再用任意静态服务器打开 `examples/parent.html`）：
+`examples/` 目录提供了一对父子页面的完整示例，覆盖 SDK 的全部用法。
 
-- `examples/parent.html` — 父页面，监听并展示菜单变动消息
-- `examples/child.html` — iframe 子页面，点击按钮触发菜单变动
+### 运行
+
+```bash
+npm install
+npm run build     # 先构建，生成 examples 依赖的 dist/xiaolan-sdk.umd.js
+npm run example   # 启动静态服务并自动打开 examples/parent.html
+```
+
+也可以用任意静态服务器（或直接用浏览器）打开 `examples/parent.html`。
+
+### 示例内容
+
+**`examples/child.html`** — iframe 子页面，演示 SDK 的完整用法：
+
+- `createXiaolanSdk(options)` 创建实例（`targetOrigin` / `channel` 配置）
+- `notifyMenuChange(payload)` 菜单变动：内置菜单项、自定义扩展载荷、`menuId` 缺失时的参数校验
+- `destroy()` 销毁实例 / 重新创建实例的生命周期
+- 发送日志面板，实时查看每次调用
+- 代码注释中附有 npm / ESM 引入的等价写法
+
+**`examples/parent.html`** — 父页面，演示消息接收的标准写法：
+
+- 通过 `data.source === 'ckc-xiaolan-sdk'` 过滤出 SDK 消息
+- 按 `data.channel` 过滤多实例消息
+- 按 `data.type` 分发处理（`menu-change`）
+- 消息列表实时展示载荷、时间戳与统计
 
 ## 开发
 
