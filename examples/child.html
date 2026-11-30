@@ -19,6 +19,7 @@
   </head>
   <body>
     <h2>iframe 子页面 — SDK 使用示例</h2>
+    <p>SDK 版本：<code id="sdk-version">加载中…</code></p>
 
     <section>
       <h3>1. 创建实例：createXiaolanSdk(options)</h3>
@@ -65,6 +66,8 @@
       // ---------------------------------------------------------------
 
       const logEl = document.getElementById('log');
+      // SDK 版本号（取自 package.json），便于开发调试时确认产物版本
+      document.getElementById('sdk-version').textContent = CkcXiaolanSdk.SDK_VERSION;
       const statusOk = document.getElementById('status-ok');
       const statusDestroyed = document.getElementById('status-destroyed');
       const menuButtons = ['menu1', 'menu2', 'menu3', 'menu-invalid'].map((id) =>

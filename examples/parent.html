@@ -53,7 +53,7 @@
         const meta = document.createElement('div');
         meta.className = 'meta';
         const time = new Date(data.timestamp).toLocaleTimeString();
-        meta.textContent = `${time}　type: ${data.type}　接入方: ${data.integrator}`;
+        meta.textContent = `${time}　type: ${data.type}　接入方: ${data.integrator}　v${data.version}`;
 
         const body = document.createElement('pre');
         body.textContent = JSON.stringify(data.payload, null, 2);

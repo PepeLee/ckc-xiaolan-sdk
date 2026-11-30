@@ -6,6 +6,7 @@ import {
   type XiaolanSdk,
   type XiaolanSdkOptions,
 } from './types';
+import { SDK_VERSION } from './version';
 
 /** 消息固定以 '*' 发送，不对父页面做 origin 校验 */
 const POST_TARGET_ORIGIN = '*';
@@ -57,6 +58,7 @@ class XiaolanSdkImpl implements XiaolanSdk {
     const message: XiaolanMessage = {
       source: SDK_MESSAGE_SOURCE,
       integrator: this.integrator,
+      version: SDK_VERSION,
       type,
       payload,
       timestamp: Date.now(),

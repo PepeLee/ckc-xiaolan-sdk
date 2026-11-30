@@ -10,6 +10,8 @@ export interface XiaolanMessage<T = unknown> {
   source: typeof SDK_MESSAGE_SOURCE;
   /** 接入方标识，用于父级区分是哪一个接入方发的消息 */
   integrator: string;
+  /** SDK 版本号（取自 package.json），便于调试排查 */
+  version: string;
   /** 消息类型 */
   type: XiaolanMessageType;
   /** 业务载荷 */

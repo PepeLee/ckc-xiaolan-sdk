@@ -70,6 +70,7 @@ window.addEventListener('message', (event) => {
 {
   "source": "ckc-xiaolan-sdk",
   "integrator": "my-app",
+  "version": "0.1.0",
   "type": "menu-change",
   "payload": {
     "key": "user-mgmt",
@@ -84,6 +85,7 @@ window.addEventListener('message', (event) => {
 | --- | --- | --- |
 | `source` | `string` | 固定 `ckc-xiaolan-sdk`，用于识别消息来源 |
 | `integrator` | `string` | 接入方标识，用于父级区分是哪一个接入方发的消息 |
+| `version` | `string` | SDK 版本号（取自 `package.json`），便于调试排查 |
 | `type` | `string` | 消息类型，菜单变动为 `menu-change` |
 | `payload` | `object` | 业务载荷，菜单变动时为 `MenuChangePayload` |
 | `timestamp` | `number` | 发送时间戳（ms） |
@@ -117,6 +119,17 @@ window.addEventListener('message', (event) => {
 | `notifyMenuChange(payload)` | 菜单变动时调用，向父页面发送 `menu-change` 消息（`payload.key` 必填） |
 | `destroy()` | 销毁实例，之后不再发送消息 |
 
+### `SDK_VERSION`
+
+导出的版本号常量（取自 `package.json` 的 `version`，构建时自动注入），开发调试时可用来确认加载的产物版本：
+
+```ts
+import { SDK_VERSION } from 'ckc-xiaolan-sdk';
+console.log(SDK_VERSION); // '0.1.0'
+```
+
+每条外发消息的信封中也会携带 `version` 字段，父页面可直接从消息中看到发送方的 SDK 版本。
+
 ## 示例
 
 `examples/` 目录提供了一对父子页面的完整示例，覆盖 SDK 的全部用法。
@@ -136,6 +149,7 @@ npm run example   # 启动静态服务并自动打开 examples/parent.html
 **`examples/child.html`** — iframe 子页面，演示 SDK 的完整用法：
 
 - `createXiaolanSdk({ integrator })` 创建实例（接入方标识，必填），自动发送 `ready` 握手消息
+- 页面顶部展示 `SDK_VERSION` 版本号，便于调试时确认产物版本
 - `notifyMenuChange(payload)` 菜单变动：内置菜单项、自定义扩展载荷、`key` 缺失时的参数校验
 - `destroy()` 销毁实例 / 重新创建实例的生命周期
 - 发送日志面板，实时查看每次调用
@@ -146,7 +160,7 @@ npm run example   # 启动静态服务并自动打开 examples/parent.html
 - 通过 `data.source === 'ckc-xiaolan-sdk'` 过滤出 SDK 消息
 - 通过 `data.integrator` 区分是哪一个接入方发的消息
 - 按 `data.type` 分发处理（`ready` 握手 / `menu-change` 菜单变动）
-- 消息列表实时展示载荷、时间戳与统计
+- 消息列表实时展示载荷、接入方、SDK 版本号、时间戳与统计
 
 ## 开发
 
