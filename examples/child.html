@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>iframe 子页面 - ckc-xiaolan-sdk 示例</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; }
+      button { margin-right: 8px; padding: 6px 12px; }
+    </style>
+  </head>
+  <body>
+    <h2>iframe 子页面</h2>
+    <button id="menu1">切换到「用户管理」</button>
+    <button id="menu2">切换到「角色管理」</button>
+
+    <!-- UMD 引入方式 -->
+    <script src="../dist/xiaolan-sdk.umd.js"></script>
+    <script>
+      // 实例化 SDK（UMD 全局变量为 CkcXiaolanSdk）
+      const sdk = CkcXiaolanSdk.createXiaolanSdk({
+        // 生产环境请指定父页面 origin，如 'https://parent.example.com'
+        targetOrigin: '*',
+        channel: 'demo',
+      });
+
+      document.getElementById('menu1').addEventListener('click', () => {
+        sdk.notifyMenuChange({
+          menuId: 'user-mgmt',
+          menuName: '用户管理',
+          path: ['系统管理', '用户管理'],
+        });
+      });
+
+      document.getElementById('menu2').addEventListener('click', () => {
+        sdk.notifyMenuChange({
+          menuId: 'role-mgmt',
+          menuName: '角色管理',
+          path: ['系统管理', '角色管理'],
+        });
+      });
+    </script>
+  </body>
+</html>

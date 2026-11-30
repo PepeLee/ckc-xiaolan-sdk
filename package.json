@@ -1,0 +1,40 @@
+{
+  "name": "ckc-xiaolan-sdk",
+  "version": "0.1.0",
+  "description": "iframe 与父页面 postMessage 通信 SDK（TypeScript + Vite，UMD + ESM）",
+  "license": "MIT",
+  "main": "./dist/xiaolan-sdk.umd.js",
+  "module": "./dist/xiaolan-sdk.esm.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/xiaolan-sdk.umd.js",
+  "jsdelivr": "./dist/xiaolan-sdk.umd.js",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/xiaolan-sdk.esm.js",
+      "require": "./dist/xiaolan-sdk.umd.js",
+      "default": "./dist/xiaolan-sdk.umd.js"
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "iframe",
+    "postmessage",
+    "sdk",
+    "umd",
+    "typescript",
+    "vite"
+  ],
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.3.4"
+  }
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>父页面 - ckc-xiaolan-sdk 示例</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 24px; }
+      iframe { width: 100%; height: 220px; border: 1px solid #ccc; }
+      #log { margin-top: 16px; padding: 12px; background: #f6f8fa; border-radius: 6px; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <h1>父页面</h1>
+    <iframe id="child" src="./child.html"></iframe>
+    <h2>收到的菜单变动消息</h2>
+    <div id="log">等待消息……</div>
+
+    <script>
+      const log = document.getElementById('log');
+      window.addEventListener('message', (event) => {
+        const data = event.data;
+        // 只处理本 SDK 发出的消息
+        if (!data || data.source !== 'ckc-xiaolan-sdk') return;
+        if (data.type === 'menu-change') {
+          log.textContent = JSON.stringify(data, null, 2);
+          console.log('菜单变动：', data.payload);
+        }
+      });
+    </script>
+  </body>
+</html>
