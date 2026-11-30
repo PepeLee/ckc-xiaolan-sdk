@@ -23,6 +23,7 @@
     <iframe id="child" src="./child.html"></iframe>
 
     <div class="toolbar">
+      <label>iframe 状态：<span id="ready-status">未就绪</span></label>
       <label>已收到 <span id="count">0</span> 条菜单变动消息</label>
     </div>
 
@@ -35,11 +36,12 @@
       // 父页面接收消息的标准写法：
       //   1. 通过 data.source === 'ckc-xiaolan-sdk' 过滤出 SDK 消息
       //   2. 通过 data.integrator 区分是哪一个接入方发的消息
-      //   3. 按 data.type 分发处理（菜单变动为 'menu-change'）
+      //   3. 按 data.type 分发处理（'ready' 握手 / 'menu-change' 菜单变动）
       // -----------------------------------------------------------------
       const logEl = document.getElementById('log');
       const emptyEl = document.getElementById('empty');
       const countEl = document.getElementById('count');
+      const readyStatusEl = document.getElementById('ready-status');
 
       let count = 0;
 
@@ -67,7 +69,12 @@
         if (!data || data.source !== 'ckc-xiaolan-sdk') return;
         // 2. 可通过 data.integrator 区分接入方，按需过滤
         // 3. 按消息类型分发
-        if (data.type === 'menu-change') {
+        if (data.type === 'ready') {
+          // 握手消息：iframe 内 SDK 创建完成
+          readyStatusEl.textContent = `已就绪（接入方: ${data.integrator}）`;
+          renderMessage(data);
+          console.log('iframe 已就绪：', data.integrator);
+        } else if (data.type === 'menu-change') {
           count += 1;
           countEl.textContent = String(count);
           renderMessage(data);

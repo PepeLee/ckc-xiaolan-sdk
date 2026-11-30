@@ -24,6 +24,8 @@ class XiaolanSdkImpl implements XiaolanSdk {
     }
     this.integrator = options.integrator;
     this.targetWindow = options.targetWindow;
+    // 握手：创建完成即向外部发送 ready 消息
+    this.post('ready', null);
   }
 
   notifyMenuChange<T extends MenuChangePayload = MenuChangePayload>(
@@ -65,6 +67,7 @@ class XiaolanSdkImpl implements XiaolanSdk {
 
 /**
  * 创建 SDK 实例（在 iframe 内调用）。
+ * 创建时会自动向父页面发送 type 为 'ready' 的握手消息。
  *
  * @example
  * const sdk = createXiaolanSdk({ integrator: 'demo-app' });

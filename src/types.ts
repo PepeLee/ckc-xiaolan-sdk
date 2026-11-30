@@ -1,8 +1,8 @@
 /** SDK 消息来源标识，父页面可用它过滤非本 SDK 的消息 */
 export const SDK_MESSAGE_SOURCE = 'ckc-xiaolan-sdk' as const;
 
-/** 消息类型，内置 'menu-change'，可扩展自定义类型 */
-export type XiaolanMessageType = 'menu-change' | (string & {});
+/** 消息类型，内置 'ready'（握手）与 'menu-change'（菜单变动），可扩展自定义类型 */
+export type XiaolanMessageType = 'ready' | 'menu-change' | (string & {});
 
 /** 统一消息信封结构（postMessage 的 data） */
 export interface XiaolanMessage<T = unknown> {

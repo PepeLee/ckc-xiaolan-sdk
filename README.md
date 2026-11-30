@@ -22,6 +22,7 @@ npm install ckc-xiaolan-sdk
 import { createXiaolanSdk } from 'ckc-xiaolan-sdk';
 
 // 创建实例（integrator 为接入方标识，必填）
+// 创建时会自动向父页面发送 type 为 'ready' 的握手消息
 const sdk = createXiaolanSdk({ integrator: 'my-app' });
 
 // 菜单变动时，向外部父页面发送菜单变动消息
@@ -45,7 +46,7 @@ UMD 方式：
 </script>
 ```
 
-### 在父页面监听菜单变动
+### 在父页面监听消息（握手 / 菜单变动）
 
 ```ts
 window.addEventListener('message', (event) => {
@@ -53,7 +54,9 @@ window.addEventListener('message', (event) => {
   // 通过 source 标识过滤出本 SDK 的消息
   if (data?.source !== 'ckc-xiaolan-sdk') return;
 
-  if (data.type === 'menu-change') {
+  if (data.type === 'ready') {
+    console.log('iframe 已就绪，接入方：', data.integrator);
+  } else if (data.type === 'menu-change') {
     console.log('菜单变动：', data.payload);
   }
 });
@@ -61,7 +64,7 @@ window.addEventListener('message', (event) => {
 
 ## 消息协议
 
-`notifyMenuChange` 发送的消息结构：
+所有外发消息使用统一信封结构，例如 `notifyMenuChange` 发出的消息：
 
 ```json
 {
@@ -85,11 +88,18 @@ window.addEventListener('message', (event) => {
 | `payload` | `object` | 业务载荷，菜单变动时为 `MenuChangePayload` |
 | `timestamp` | `number` | 发送时间戳（ms） |
 
+### 消息类型
+
+| `type` | 发送时机 | `payload` |
+| --- | --- | --- |
+| `ready` | `createXiaolanSdk` 创建实例时自动发送（握手） | `null` |
+| `menu-change` | 调用 `notifyMenuChange` 时 | `MenuChangePayload` |
+
 ## API
 
-### `createXiaolanSdk(options?): XiaolanSdk`
+### `createXiaolanSdk(options: XiaolanSdkOptions): XiaolanSdk`
 
-创建 SDK 实例（需在 iframe 内调用）。
+创建 SDK 实例（需在 iframe 内调用）。创建时会自动向父页面发送 type 为 `ready` 的握手消息。
 
 #### `XiaolanSdkOptions`
 
@@ -125,7 +135,7 @@ npm run example   # 启动静态服务并自动打开 examples/parent.html
 
 **`examples/child.html`** — iframe 子页面，演示 SDK 的完整用法：
 
-- `createXiaolanSdk({ integrator })` 创建实例（接入方标识，必填）
+- `createXiaolanSdk({ integrator })` 创建实例（接入方标识，必填），自动发送 `ready` 握手消息
 - `notifyMenuChange(payload)` 菜单变动：内置菜单项、自定义扩展载荷、`menuId` 缺失时的参数校验
 - `destroy()` 销毁实例 / 重新创建实例的生命周期
 - 发送日志面板，实时查看每次调用
@@ -135,7 +145,7 @@ npm run example   # 启动静态服务并自动打开 examples/parent.html
 
 - 通过 `data.source === 'ckc-xiaolan-sdk'` 过滤出 SDK 消息
 - 通过 `data.integrator` 区分是哪一个接入方发的消息
-- 按 `data.type` 分发处理（`menu-change`）
+- 按 `data.type` 分发处理（`ready` 握手 / `menu-change` 菜单变动）
 - 消息列表实时展示载荷、时间戳与统计
 
 ## 开发

@@ -24,7 +24,8 @@
       <h3>1. 创建实例：createXiaolanSdk(options)</h3>
       <pre>const sdk = CkcXiaolanSdk.createXiaolanSdk({
   integrator: 'demo',  // 接入方标识（必填），父级据此区分消息来源
-});</pre>
+});
+// 创建时会自动向父页面发送 type 为 'ready' 的握手消息</pre>
       <p>
         当前状态：
         <span id="status-ok">已创建（接入方: demo）</span>
@@ -85,7 +86,7 @@
         statusOk.hidden = false;
         statusDestroyed.hidden = true;
         menuButtons.forEach((btn) => (btn.disabled = false));
-        log('已创建实例（integrator: demo）');
+        log('已创建实例（integrator: demo），已发送 ready 握手消息');
       }
 
       // 1. 创建实例
