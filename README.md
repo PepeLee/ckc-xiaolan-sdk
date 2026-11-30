@@ -22,10 +22,7 @@ npm install ckc-xiaolan-sdk
 import { createXiaolanSdk } from 'ckc-xiaolan-sdk';
 
 // 创建实例
-const sdk = createXiaolanSdk({
-  // 父页面的 origin，生产环境请务必指定，如 'https://parent.example.com'
-  targetOrigin: '*',
-});
+const sdk = createXiaolanSdk();
 
 // 菜单变动时，向外部父页面发送菜单变动消息
 sdk.notifyMenuChange({
@@ -43,7 +40,7 @@ UMD 方式：
 ```html
 <script src="dist/xiaolan-sdk.umd.js"></script>
 <script>
-  const sdk = CkcXiaolanSdk.createXiaolanSdk({ targetOrigin: '*' });
+  const sdk = CkcXiaolanSdk.createXiaolanSdk();
   sdk.notifyMenuChange({ menuId: 'user-mgmt', menuName: '用户管理' });
 </script>
 ```
@@ -96,14 +93,14 @@ window.addEventListener('message', (event) => {
 
 | 选项 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `targetOrigin` | `string` | `'*'` | `postMessage` 的 targetOrigin，建议指定父页面确切 origin |
 | `targetWindow` | `Window` | `window.parent` | 接收消息的目标窗口 |
+
+> 消息统一以 `targetOrigin: '*'` 发送，不对父页面做 origin 校验。
 
 #### `XiaolanSdk` 实例
 
 | 成员 | 说明 |
 | --- | --- |
-| `targetOrigin` | 当前 targetOrigin（只读） |
 | `notifyMenuChange(payload)` | 菜单变动时调用，向父页面发送 `menu-change` 消息（`payload.menuId` 必填） |
 | `destroy()` | 销毁实例，之后不再发送消息 |
 
@@ -125,7 +122,7 @@ npm run example   # 启动静态服务并自动打开 examples/parent.html
 
 **`examples/child.html`** — iframe 子页面，演示 SDK 的完整用法：
 
-- `createXiaolanSdk(options)` 创建实例（`targetOrigin` 配置）
+- `createXiaolanSdk()` 创建实例
 - `notifyMenuChange(payload)` 菜单变动：内置菜单项、自定义扩展载荷、`menuId` 缺失时的参数校验
 - `destroy()` 销毁实例 / 重新创建实例的生命周期
 - 发送日志面板，实时查看每次调用

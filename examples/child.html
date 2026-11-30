@@ -21,10 +21,8 @@
     <h2>iframe 子页面 — SDK 使用示例</h2>
 
     <section>
-      <h3>1. 创建实例：createXiaolanSdk(options)</h3>
-      <pre>const sdk = CkcXiaolanSdk.createXiaolanSdk({
-  targetOrigin: '*',   // 生产环境请指定父页面 origin
-});</pre>
+      <h3>1. 创建实例：createXiaolanSdk()</h3>
+      <pre>const sdk = CkcXiaolanSdk.createXiaolanSdk();</pre>
       <p>
         当前状态：
         <span id="status-ok">已创建</span>
@@ -79,9 +77,7 @@
       }
 
       function createSdk() {
-        sdk = CkcXiaolanSdk.createXiaolanSdk({
-          targetOrigin: '*', // 生产环境请指定父页面 origin，如 'https://parent.example.com'
-        });
+        sdk = CkcXiaolanSdk.createXiaolanSdk();
         statusOk.hidden = false;
         statusDestroyed.hidden = true;
         menuButtons.forEach((btn) => (btn.disabled = false));

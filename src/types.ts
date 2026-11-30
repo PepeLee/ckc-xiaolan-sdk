@@ -31,11 +31,6 @@ export interface MenuChangePayload {
 /** createXiaolanSdk 实例化配置 */
 export interface XiaolanSdkOptions {
   /**
-   * postMessage 的 targetOrigin，父页面的源。
-   * 默认 '*'（不限制），生产环境强烈建议指定为父页面的确切 origin。
-   */
-  targetOrigin?: string;
-  /**
    * 接收消息的目标窗口。
    * 默认取 iframe 的父窗口（window.parent）。
    */
@@ -44,8 +39,6 @@ export interface XiaolanSdkOptions {
 
 /** SDK 实例 */
 export interface XiaolanSdk {
-  /** 当前使用的 targetOrigin */
-  readonly targetOrigin: string;
   /**
    * 菜单变动：iframe 内菜单发生变动时调用，
    * 向外部父页面发送一条 type 为 'menu-change' 的消息。

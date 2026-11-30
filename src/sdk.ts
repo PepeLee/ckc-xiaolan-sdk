@@ -7,11 +7,10 @@ import {
   type XiaolanSdkOptions,
 } from './types';
 
-const DEFAULT_TARGET_ORIGIN = '*';
+/** 消息固定以 '*' 发送，不对父页面做 origin 校验 */
+const POST_TARGET_ORIGIN = '*';
 
 class XiaolanSdkImpl implements XiaolanSdk {
-  readonly targetOrigin: string;
-
   private readonly targetWindow?: Window;
   private destroyed = false;
 
@@ -19,7 +18,6 @@ class XiaolanSdkImpl implements XiaolanSdk {
     if (typeof window === 'undefined') {
       throw new Error('ckc-xiaolan-sdk 只能在浏览器环境中使用');
     }
-    this.targetOrigin = options.targetOrigin ?? DEFAULT_TARGET_ORIGIN;
     this.targetWindow = options.targetWindow;
   }
 
@@ -55,7 +53,7 @@ class XiaolanSdkImpl implements XiaolanSdk {
       payload,
       timestamp: Date.now(),
     };
-    target.postMessage(message, this.targetOrigin);
+    target.postMessage(message, POST_TARGET_ORIGIN);
   }
 }
 
@@ -63,7 +61,7 @@ class XiaolanSdkImpl implements XiaolanSdk {
  * 创建 SDK 实例（在 iframe 内调用）。
  *
  * @example
- * const sdk = createXiaolanSdk({ targetOrigin: 'https://parent.example.com' });
+ * const sdk = createXiaolanSdk();
  * sdk.notifyMenuChange({ menuId: 'user-mgmt', menuName: '用户管理' });
  */
 export function createXiaolanSdk(options: XiaolanSdkOptions = {}): XiaolanSdk {
