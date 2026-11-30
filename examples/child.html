@@ -35,11 +35,11 @@
 
     <section>
       <h3>2. 菜单变动：sdk.notifyMenuChange(payload)</h3>
-      <p>点击菜单项，向父页面发送 type 为 'menu-change' 的消息（payload.menuId 必填）：</p>
+      <p>点击菜单项，向父页面发送 type 为 'menu-change' 的消息（payload.key 必填）：</p>
       <button id="menu1">切换到「用户管理」</button>
       <button id="menu2">切换到「角色管理」</button>
       <button id="menu3">自定义载荷</button>
-      <button id="menu-invalid">缺少 menuId（触发校验）</button>
+      <button id="menu-invalid">缺少 key（触发校验）</button>
     </section>
 
     <section>
@@ -95,8 +95,8 @@
       // 2. 菜单变动 → 向父页面发送消息
       document.getElementById('menu1').addEventListener('click', () => {
         sdk.notifyMenuChange({
-          menuId: 'user-mgmt',
-          menuName: '用户管理',
+          key: 'user-mgmt',
+          label: '用户管理',
           path: ['系统管理', '用户管理'],
         });
         log('notifyMenuChange → 用户管理（user-mgmt）');
@@ -104,9 +104,9 @@
 
       document.getElementById('menu2').addEventListener('click', () => {
         sdk.notifyMenuChange({
-          menuId: 'role-mgmt',
-          menuName: '角色管理',
-          path: ['系统管理', '角色管理'],
+          key: 'role-mgmt',
+          label: '角色管理',
+          path: '系统管理/角色管理', // path 也支持 string 形态
         });
         log('notifyMenuChange → 角色管理（role-mgmt）');
       });
@@ -114,17 +114,17 @@
       document.getElementById('menu3').addEventListener('click', () => {
         // payload 支持任意扩展字段
         sdk.notifyMenuChange({
-          menuId: 'custom-page',
-          menuName: '自定义页面',
+          key: 'custom-page',
+          label: '自定义页面',
           extra: { from: 'child.html', version: 1 },
         });
         log('notifyMenuChange → 自定义载荷（custom-page）');
       });
 
       document.getElementById('menu-invalid').addEventListener('click', () => {
-        // 缺少 menuId 会抛出 TypeError，业务侧可 try/catch 捕获
+        // 缺少 key 会抛出 TypeError，业务侧可 try/catch 捕获
         try {
-          sdk.notifyMenuChange({ menuName: '缺少 menuId' });
+          sdk.notifyMenuChange({ label: '缺少 key' });
           log('notifyMenuChange → （不应到达此处）');
         } catch (err) {
           log('校验失败（符合预期）：' + err.message);

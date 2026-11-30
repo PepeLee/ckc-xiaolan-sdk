@@ -20,12 +20,12 @@ export interface XiaolanMessage<T = unknown> {
 
 /** 菜单变动载荷 */
 export interface MenuChangePayload {
-  /** 菜单项唯一标识 */
-  menuId: string;
-  /** 菜单项名称 */
-  menuName?: string;
-  /** 菜单层级路径，如 ['系统管理', '用户管理'] */
-  path?: string[];
+  /** 菜单项唯一标识（必填） */
+  key: string;
+  /** 菜单项名称（可选） */
+  label?: string;
+  /** 菜单层级路径，如 '系统管理/用户管理' 或 ['系统管理', '用户管理'] */
+  path?: string | string[];
   /** 自定义扩展字段 */
   [key: string]: unknown;
 }

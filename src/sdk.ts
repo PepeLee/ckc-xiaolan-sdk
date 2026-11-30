@@ -31,8 +31,8 @@ class XiaolanSdkImpl implements XiaolanSdk {
   notifyMenuChange<T extends MenuChangePayload = MenuChangePayload>(
     payload: T,
   ): void {
-    if (!payload || typeof payload.menuId !== 'string') {
-      throw new TypeError('notifyMenuChange 需要携带 menuId（string）');
+    if (!payload || typeof payload.key !== 'string') {
+      throw new TypeError('notifyMenuChange 需要携带 key（string）');
     }
     this.post('menu-change', payload);
   }
@@ -71,7 +71,7 @@ class XiaolanSdkImpl implements XiaolanSdk {
  *
  * @example
  * const sdk = createXiaolanSdk({ integrator: 'demo-app' });
- * sdk.notifyMenuChange({ menuId: 'user-mgmt', menuName: '用户管理' });
+ * sdk.notifyMenuChange({ key: 'user-mgmt', label: '用户管理' });
  */
 export function createXiaolanSdk(options: XiaolanSdkOptions): XiaolanSdk {
   return new XiaolanSdkImpl(options);

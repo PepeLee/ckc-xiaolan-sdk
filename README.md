@@ -27,9 +27,9 @@ const sdk = createXiaolanSdk({ integrator: 'my-app' });
 
 // 菜单变动时，向外部父页面发送菜单变动消息
 sdk.notifyMenuChange({
-  menuId: 'user-mgmt',          // 必填：菜单项唯一标识
-  menuName: '用户管理',          // 可选：菜单名称
-  path: ['系统管理', '用户管理'], // 可选：菜单层级路径
+  key: 'user-mgmt',             // 必填：菜单项唯一标识
+  label: '用户管理',             // 可选：菜单名称
+  path: ['系统管理', '用户管理'], // 可选：菜单层级路径（string 或 string[]）
 });
 
 // 不再使用时销毁实例
@@ -42,7 +42,7 @@ UMD 方式：
 <script src="dist/xiaolan-sdk.umd.js"></script>
 <script>
   const sdk = CkcXiaolanSdk.createXiaolanSdk({ integrator: 'my-app' });
-  sdk.notifyMenuChange({ menuId: 'user-mgmt', menuName: '用户管理' });
+  sdk.notifyMenuChange({ key: 'user-mgmt', label: '用户管理' });
 </script>
 ```
 
@@ -72,8 +72,8 @@ window.addEventListener('message', (event) => {
   "integrator": "my-app",
   "type": "menu-change",
   "payload": {
-    "menuId": "user-mgmt",
-    "menuName": "用户管理",
+    "key": "user-mgmt",
+    "label": "用户管理",
     "path": ["系统管理", "用户管理"]
   },
   "timestamp": 1767072000000
@@ -114,7 +114,7 @@ window.addEventListener('message', (event) => {
 
 | 成员 | 说明 |
 | --- | --- |
-| `notifyMenuChange(payload)` | 菜单变动时调用，向父页面发送 `menu-change` 消息（`payload.menuId` 必填） |
+| `notifyMenuChange(payload)` | 菜单变动时调用，向父页面发送 `menu-change` 消息（`payload.key` 必填） |
 | `destroy()` | 销毁实例，之后不再发送消息 |
 
 ## 示例
@@ -136,7 +136,7 @@ npm run example   # 启动静态服务并自动打开 examples/parent.html
 **`examples/child.html`** — iframe 子页面，演示 SDK 的完整用法：
 
 - `createXiaolanSdk({ integrator })` 创建实例（接入方标识，必填），自动发送 `ready` 握手消息
-- `notifyMenuChange(payload)` 菜单变动：内置菜单项、自定义扩展载荷、`menuId` 缺失时的参数校验
+- `notifyMenuChange(payload)` 菜单变动：内置菜单项、自定义扩展载荷、`key` 缺失时的参数校验
 - `destroy()` 销毁实例 / 重新创建实例的生命周期
 - 发送日志面板，实时查看每次调用
 - 代码注释中附有 npm / ESM 引入的等价写法
