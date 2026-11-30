@@ -11,13 +11,18 @@ import {
 const POST_TARGET_ORIGIN = '*';
 
 class XiaolanSdkImpl implements XiaolanSdk {
+  private readonly integrator: string;
   private readonly targetWindow?: Window;
   private destroyed = false;
 
-  constructor(options: XiaolanSdkOptions = {}) {
+  constructor(options: XiaolanSdkOptions) {
     if (typeof window === 'undefined') {
       throw new Error('ckc-xiaolan-sdk 只能在浏览器环境中使用');
     }
+    if (!options || typeof options.integrator !== 'string' || options.integrator.trim() === '') {
+      throw new TypeError('createXiaolanSdk 需要提供 integrator（string）作为接入方标识');
+    }
+    this.integrator = options.integrator;
     this.targetWindow = options.targetWindow;
   }
 
@@ -49,6 +54,7 @@ class XiaolanSdkImpl implements XiaolanSdk {
 
     const message: XiaolanMessage = {
       source: SDK_MESSAGE_SOURCE,
+      integrator: this.integrator,
       type,
       payload,
       timestamp: Date.now(),
@@ -61,9 +67,9 @@ class XiaolanSdkImpl implements XiaolanSdk {
  * 创建 SDK 实例（在 iframe 内调用）。
  *
  * @example
- * const sdk = createXiaolanSdk();
+ * const sdk = createXiaolanSdk({ integrator: 'demo-app' });
  * sdk.notifyMenuChange({ menuId: 'user-mgmt', menuName: '用户管理' });
  */
-export function createXiaolanSdk(options: XiaolanSdkOptions = {}): XiaolanSdk {
+export function createXiaolanSdk(options: XiaolanSdkOptions): XiaolanSdk {
   return new XiaolanSdkImpl(options);
 }

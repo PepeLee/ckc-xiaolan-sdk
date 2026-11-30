@@ -21,11 +21,13 @@
     <h2>iframe 子页面 — SDK 使用示例</h2>
 
     <section>
-      <h3>1. 创建实例：createXiaolanSdk()</h3>
-      <pre>const sdk = CkcXiaolanSdk.createXiaolanSdk();</pre>
+      <h3>1. 创建实例：createXiaolanSdk(options)</h3>
+      <pre>const sdk = CkcXiaolanSdk.createXiaolanSdk({
+  integrator: 'demo',  // 接入方标识（必填），父级据此区分消息来源
+});</pre>
       <p>
         当前状态：
-        <span id="status-ok">已创建</span>
+        <span id="status-ok">已创建（接入方: demo）</span>
         <span id="status-destroyed" hidden>已销毁</span>
       </p>
     </section>
@@ -77,11 +79,13 @@
       }
 
       function createSdk() {
-        sdk = CkcXiaolanSdk.createXiaolanSdk();
+        sdk = CkcXiaolanSdk.createXiaolanSdk({
+          integrator: 'demo', // 接入方标识（必填）
+        });
         statusOk.hidden = false;
         statusDestroyed.hidden = true;
         menuButtons.forEach((btn) => (btn.disabled = false));
-        log('已创建实例');
+        log('已创建实例（integrator: demo）');
       }
 
       // 1. 创建实例

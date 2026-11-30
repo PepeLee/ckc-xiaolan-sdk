@@ -21,8 +21,8 @@ npm install ckc-xiaolan-sdk
 ```ts
 import { createXiaolanSdk } from 'ckc-xiaolan-sdk';
 
-// 创建实例
-const sdk = createXiaolanSdk();
+// 创建实例（integrator 为接入方标识，必填）
+const sdk = createXiaolanSdk({ integrator: 'my-app' });
 
 // 菜单变动时，向外部父页面发送菜单变动消息
 sdk.notifyMenuChange({
@@ -40,7 +40,7 @@ UMD 方式：
 ```html
 <script src="dist/xiaolan-sdk.umd.js"></script>
 <script>
-  const sdk = CkcXiaolanSdk.createXiaolanSdk();
+  const sdk = CkcXiaolanSdk.createXiaolanSdk({ integrator: 'my-app' });
   sdk.notifyMenuChange({ menuId: 'user-mgmt', menuName: '用户管理' });
 </script>
 ```
@@ -66,6 +66,7 @@ window.addEventListener('message', (event) => {
 ```json
 {
   "source": "ckc-xiaolan-sdk",
+  "integrator": "my-app",
   "type": "menu-change",
   "payload": {
     "menuId": "user-mgmt",
@@ -79,6 +80,7 @@ window.addEventListener('message', (event) => {
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `source` | `string` | 固定 `ckc-xiaolan-sdk`，用于识别消息来源 |
+| `integrator` | `string` | 接入方标识，用于父级区分是哪一个接入方发的消息 |
 | `type` | `string` | 消息类型，菜单变动为 `menu-change` |
 | `payload` | `object` | 业务载荷，菜单变动时为 `MenuChangePayload` |
 | `timestamp` | `number` | 发送时间戳（ms） |
@@ -93,6 +95,7 @@ window.addEventListener('message', (event) => {
 
 | 选项 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
+| `integrator` | `string` | **必填** | 接入方标识，每条外发消息都会携带，用于父级区分来源 |
 | `targetWindow` | `Window` | `window.parent` | 接收消息的目标窗口 |
 
 > 消息统一以 `targetOrigin: '*'` 发送，不对父页面做 origin 校验。
@@ -122,7 +125,7 @@ npm run example   # 启动静态服务并自动打开 examples/parent.html
 
 **`examples/child.html`** — iframe 子页面，演示 SDK 的完整用法：
 
-- `createXiaolanSdk()` 创建实例
+- `createXiaolanSdk({ integrator })` 创建实例（接入方标识，必填）
 - `notifyMenuChange(payload)` 菜单变动：内置菜单项、自定义扩展载荷、`menuId` 缺失时的参数校验
 - `destroy()` 销毁实例 / 重新创建实例的生命周期
 - 发送日志面板，实时查看每次调用
@@ -131,6 +134,7 @@ npm run example   # 启动静态服务并自动打开 examples/parent.html
 **`examples/parent.html`** — 父页面，演示消息接收的标准写法：
 
 - 通过 `data.source === 'ckc-xiaolan-sdk'` 过滤出 SDK 消息
+- 通过 `data.integrator` 区分是哪一个接入方发的消息
 - 按 `data.type` 分发处理（`menu-change`）
 - 消息列表实时展示载荷、时间戳与统计
 

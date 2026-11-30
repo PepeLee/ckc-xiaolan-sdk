@@ -8,6 +8,8 @@ export type XiaolanMessageType = 'menu-change' | (string & {});
 export interface XiaolanMessage<T = unknown> {
   /** 固定为 SDK_MESSAGE_SOURCE，用于识别消息来源 */
   source: typeof SDK_MESSAGE_SOURCE;
+  /** 接入方标识，用于父级区分是哪一个接入方发的消息 */
+  integrator: string;
   /** 消息类型 */
   type: XiaolanMessageType;
   /** 业务载荷 */
@@ -30,6 +32,8 @@ export interface MenuChangePayload {
 
 /** createXiaolanSdk 实例化配置 */
 export interface XiaolanSdkOptions {
+  /** 接入方标识（必填），每条外发消息都会携带，用于父级区分来源 */
+  integrator: string;
   /**
    * 接收消息的目标窗口。
    * 默认取 iframe 的父窗口（window.parent）。

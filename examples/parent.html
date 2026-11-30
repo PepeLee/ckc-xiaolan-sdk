@@ -34,7 +34,8 @@
       // -----------------------------------------------------------------
       // 父页面接收消息的标准写法：
       //   1. 通过 data.source === 'ckc-xiaolan-sdk' 过滤出 SDK 消息
-      //   2. 按 data.type 分发处理（菜单变动为 'menu-change'）
+      //   2. 通过 data.integrator 区分是哪一个接入方发的消息
+      //   3. 按 data.type 分发处理（菜单变动为 'menu-change'）
       // -----------------------------------------------------------------
       const logEl = document.getElementById('log');
       const emptyEl = document.getElementById('empty');
@@ -50,7 +51,7 @@
         const meta = document.createElement('div');
         meta.className = 'meta';
         const time = new Date(data.timestamp).toLocaleTimeString();
-        meta.textContent = `${time}　type: ${data.type}`;
+        meta.textContent = `${time}　type: ${data.type}　接入方: ${data.integrator}`;
 
         const body = document.createElement('pre');
         body.textContent = JSON.stringify(data.payload, null, 2);
@@ -64,7 +65,8 @@
         const data = event.data;
         // 1. 只处理本 SDK 发出的消息
         if (!data || data.source !== 'ckc-xiaolan-sdk') return;
-        // 2. 按消息类型分发
+        // 2. 可通过 data.integrator 区分接入方，按需过滤
+        // 3. 按消息类型分发
         if (data.type === 'menu-change') {
           count += 1;
           countEl.textContent = String(count);
