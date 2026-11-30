@@ -24,11 +24,10 @@
       <h3>1. 创建实例：createXiaolanSdk(options)</h3>
       <pre>const sdk = CkcXiaolanSdk.createXiaolanSdk({
   targetOrigin: '*',   // 生产环境请指定父页面 origin
-  channel: 'demo',     // 消息通道标识
 });</pre>
       <p>
         当前状态：
-        <span id="status-ok">已创建（channel: demo）</span>
+        <span id="status-ok">已创建</span>
         <span id="status-destroyed" hidden>已销毁</span>
       </p>
     </section>
@@ -82,12 +81,11 @@
       function createSdk() {
         sdk = CkcXiaolanSdk.createXiaolanSdk({
           targetOrigin: '*', // 生产环境请指定父页面 origin，如 'https://parent.example.com'
-          channel: 'demo',
         });
         statusOk.hidden = false;
         statusDestroyed.hidden = true;
         menuButtons.forEach((btn) => (btn.disabled = false));
-        log('已创建实例（channel: demo）');
+        log('已创建实例');
       }
 
       // 1. 创建实例

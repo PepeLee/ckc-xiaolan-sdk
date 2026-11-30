@@ -7,11 +7,9 @@ import {
   type XiaolanSdkOptions,
 } from './types';
 
-const DEFAULT_CHANNEL = 'xiaolan';
 const DEFAULT_TARGET_ORIGIN = '*';
 
 class XiaolanSdkImpl implements XiaolanSdk {
-  readonly channel: string;
   readonly targetOrigin: string;
 
   private readonly targetWindow?: Window;
@@ -21,7 +19,6 @@ class XiaolanSdkImpl implements XiaolanSdk {
     if (typeof window === 'undefined') {
       throw new Error('ckc-xiaolan-sdk 只能在浏览器环境中使用');
     }
-    this.channel = options.channel ?? DEFAULT_CHANNEL;
     this.targetOrigin = options.targetOrigin ?? DEFAULT_TARGET_ORIGIN;
     this.targetWindow = options.targetWindow;
   }
@@ -54,7 +51,6 @@ class XiaolanSdkImpl implements XiaolanSdk {
 
     const message: XiaolanMessage = {
       source: SDK_MESSAGE_SOURCE,
-      channel: this.channel,
       type,
       payload,
       timestamp: Date.now(),
