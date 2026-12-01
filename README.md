@@ -23,18 +23,19 @@ import { createXiaolanSdk } from 'ckc-xiaolan-sdk';
 
 // 创建实例（integrator 为接入方标识，必填）
 // 创建时会自动向父页面发送 type 为 'ready' 的握手消息
-const sdk = createXiaolanSdk({ integrator: 'my-app' });
+const sdk = createXiaolanSdk({
+  integrator: 'my-app',
+  // agent 执行结果回调，创建时即注册（早于 ready 握手，不会漏消息）
+  onAgentResult: (result) => {
+    console.log('agent 执行结果：', result);
+  },
+});
 
 // 菜单变动时，向外部父页面发送菜单变动消息
 sdk.notifyMenuChange({
   key: 'user-mgmt',             // 必填：菜单项唯一标识
   label: '用户管理',             // 可选：菜单名称
   path: ['系统管理', '用户管理'], // 可选：菜单层级路径（string 或 string[]）
-});
-
-// 接收父级下发的 agent 执行结果（父级在收到 ready 握手后发送）
-sdk.onAgentResult((result) => {
-  console.log('agent 执行结果：', result);
 });
 
 // 不再使用时销毁实例
@@ -137,6 +138,7 @@ window.addEventListener('message', (event) => {
 | 选项 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `integrator` | `string` | **必填** | 接入方标识，每条外发消息都会携带，用于父级区分来源 |
+| `onAgentResult` | `(payload) => void` | — | agent 执行结果回调，创建实例时即注册（早于 `ready` 握手） |
 | `targetWindow` | `Window` | `window.parent` | 接收消息的目标窗口 |
 
 > 消息统一以 `targetOrigin: '*'` 发送，不对父页面做 origin 校验。
@@ -146,8 +148,7 @@ window.addEventListener('message', (event) => {
 | 成员 | 说明 |
 | --- | --- |
 | `notifyMenuChange(payload)` | 菜单变动时调用，向父页面发送 `menu-change` 消息（`payload.key` 必填） |
-| `onAgentResult(handler)` | 监听父级下发的 agent 执行结果，返回取消监听的函数 |
-| `destroy()` | 销毁实例，之后不再发送消息，并移除已注册的监听 |
+| `destroy()` | 销毁实例，之后不再发送消息，也不再接收父级消息 |
 
 ### `SDK_VERSION`
 

@@ -51,8 +51,8 @@
     </section>
 
     <section>
-      <h3>4. 接收 agent 执行结果：sdk.onAgentResult(handler)</h3>
-      <p>父级在收到 ready 握手后发送 agent 执行结果，SDK 接收后回调：</p>
+      <h3>4. 接收 agent 执行结果：onAgentResult 配置项</h3>
+      <p>创建实例时传入 onAgentResult 回调（早于 ready 握手注册），父级在收到 ready 后发送：</p>
       <pre id="agent-result">（暂无收到的执行结果）</pre>
     </section>
 
@@ -92,11 +92,11 @@
       function createSdk() {
         sdk = CkcXiaolanSdk.createXiaolanSdk({
           integrator: 'demo', // 接入方标识（必填）
-        });
-        // 监听父级下发的 agent 执行结果（建议创建实例后尽快注册）
-        sdk.onAgentResult((result) => {
-          agentResultEl.textContent = JSON.stringify(result, null, 2);
-          log('收到 agent 执行结果');
+          // agent 执行结果回调，创建实例时即注册（早于 ready 握手）
+          onAgentResult: (result) => {
+            agentResultEl.textContent = JSON.stringify(result, null, 2);
+            log('收到 agent 执行结果');
+          },
         });
         statusOk.hidden = false;
         statusDestroyed.hidden = true;

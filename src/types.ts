@@ -51,9 +51,14 @@ export interface AgentResultMessage<T = unknown> {
 export type AgentResultHandler<T = unknown> = (payload: T) => void;
 
 /** createXiaolanSdk 实例化配置 */
-export interface XiaolanSdkOptions {
+export interface XiaolanSdkOptions<T = unknown> {
   /** 接入方标识（必填），每条外发消息都会携带，用于父级区分来源 */
   integrator: string;
+  /**
+   * agent 执行结果回调。
+   * 创建实例时即注册（早于 ready 握手），父级收到 ready 后发送即可被接收。
+   */
+  onAgentResult?: AgentResultHandler<T>;
   /**
    * 接收消息的目标窗口。
    * 默认取 iframe 的父窗口（window.parent）。
@@ -70,12 +75,6 @@ export interface XiaolanSdk {
   notifyMenuChange<T extends MenuChangePayload = MenuChangePayload>(
     payload: T,
   ): void;
-  /**
-   * 监听父级下发的 agent 执行结果。
-   * 父级需在收到 ready 握手消息后再发送；建议创建实例后尽快注册。
-   * @returns 取消监听的函数
-   */
-  onAgentResult<T = unknown>(handler: AgentResultHandler<T>): () => void;
-  /** 销毁实例，销毁后不再发送消息，并移除已注册的监听 */
+  /** 销毁实例，销毁后不再发送消息，也不再接收父级消息 */
   destroy(): void;
 }
