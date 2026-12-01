@@ -25,7 +25,8 @@ class XiaolanSdkImpl implements XiaolanSdk {
     // 只接受来自目标窗口（父级）的消息
     if (event.source !== target) return;
     const data = event.data as Partial<AgentResultMessage> | null;
-    if (!data || data.type !== 'agent-result') return;
+    // 通过 source 识别消息来源，只接受本协议的消息
+    if (!data || data.source !== SDK_MESSAGE_SOURCE || data.type !== 'agent-result') return;
     for (const handler of this.agentResultHandlers) {
       try {
         handler(data.payload);

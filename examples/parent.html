@@ -92,6 +92,7 @@
         const iframe = document.getElementById('child');
         iframe.contentWindow.postMessage(
           {
+            source: 'ckc-xiaolan-sdk', // 固定值，用于识别消息来源
             type: 'agent-result',
             payload: {
               taskId: 'task-' + Date.now(),

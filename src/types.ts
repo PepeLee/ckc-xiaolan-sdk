@@ -39,6 +39,8 @@ export interface AgentResultPayload {
 
 /** 父级下发的 agent 执行结果消息结构 */
 export interface AgentResultMessage<T = unknown> {
+  /** 固定为 SDK_MESSAGE_SOURCE，用于识别消息来源 */
+  source: typeof SDK_MESSAGE_SOURCE;
   /** 消息类型，固定为 'agent-result' */
   type: 'agent-result';
   /** 执行结果载荷 */

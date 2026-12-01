@@ -108,6 +108,7 @@ window.addEventListener('message', (event) => {
 
 ```json
 {
+  "source": "ckc-xiaolan-sdk",
   "type": "agent-result",
   "payload": {
     "taskId": "task-001",
@@ -119,6 +120,7 @@ window.addEventListener('message', (event) => {
 
 | 字段 | 说明 |
 | --- | --- |
+| `source` | 固定为 `ckc-xiaolan-sdk`，用于识别消息来源 |
 | `type` | 固定为 `agent-result` |
 | `payload` | agent 执行结果载荷，具体结构由接入方与平台约定 |
 
