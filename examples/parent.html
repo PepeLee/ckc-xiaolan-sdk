@@ -25,6 +25,7 @@
     <div class="toolbar">
       <label>iframe 状态：<span id="ready-status">未就绪</span></label>
       <label>已收到 <span id="count">0</span> 条菜单变动消息</label>
+      <button id="send-agent-result" disabled>发送 agent 执行结果</button>
     </div>
 
     <div id="log">
@@ -42,6 +43,7 @@
       const emptyEl = document.getElementById('empty');
       const countEl = document.getElementById('count');
       const readyStatusEl = document.getElementById('ready-status');
+      const sendBtn = document.getElementById('send-agent-result');
 
       let count = 0;
 
@@ -72,6 +74,8 @@
         if (data.type === 'ready') {
           // 握手消息：iframe 内 SDK 创建完成
           readyStatusEl.textContent = `已就绪（接入方: ${data.integrator}）`;
+          // 收到 ready 握手后，才允许向 iframe 发送 agent 执行结果
+          sendBtn.disabled = false;
           renderMessage(data);
           console.log('iframe 已就绪：', data.integrator);
         } else if (data.type === 'menu-change') {
@@ -80,6 +84,24 @@
           renderMessage(data);
           console.log('菜单变动：', data.payload);
         }
+      });
+
+      // 向 iframe 发送 agent 执行结果（演示用按钮触发；
+      // 实际由父级业务逻辑在收到 ready 握手后的适当时机发送）
+      sendBtn.addEventListener('click', () => {
+        const iframe = document.getElementById('child');
+        iframe.contentWindow.postMessage(
+          {
+            type: 'agent-result',
+            payload: {
+              taskId: 'task-' + Date.now(),
+              success: true,
+              result: { message: 'agent 执行完成' },
+            },
+          },
+          '*',
+        );
+        console.log('已向 iframe 发送 agent 执行结果');
       });
     </script>
   </body>

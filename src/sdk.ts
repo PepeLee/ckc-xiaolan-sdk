@@ -1,5 +1,7 @@
 import {
   SDK_MESSAGE_SOURCE,
+  type AgentResultHandler,
+  type AgentResultMessage,
   type MenuChangePayload,
   type XiaolanMessage,
   type XiaolanMessageType,
@@ -15,6 +17,23 @@ class XiaolanSdkImpl implements XiaolanSdk {
   private readonly integrator: string;
   private readonly targetWindow?: Window;
   private destroyed = false;
+  private readonly agentResultHandlers = new Set<AgentResultHandler>();
+
+  /** 父级消息监听函数（稳定引用，便于销毁时移除） */
+  private readonly handleWindowMessage = (event: MessageEvent): void => {
+    const target = this.targetWindow ?? window.parent;
+    // 只接受来自目标窗口（父级）的消息
+    if (event.source !== target) return;
+    const data = event.data as Partial<AgentResultMessage> | null;
+    if (!data || data.type !== 'agent-result') return;
+    for (const handler of this.agentResultHandlers) {
+      try {
+        handler(data.payload);
+      } catch (err) {
+        console.error('[ckc-xiaolan-sdk] agent 执行结果回调出错', err);
+      }
+    }
+  };
 
   constructor(options: XiaolanSdkOptions) {
     if (typeof window === 'undefined') {
@@ -25,6 +44,9 @@ class XiaolanSdkImpl implements XiaolanSdk {
     }
     this.integrator = options.integrator;
     this.targetWindow = options.targetWindow;
+    // 先注册父级消息监听，再发送 ready 握手：
+    // 保证父级收到 ready 后立刻下发的消息不会漏掉
+    window.addEventListener('message', this.handleWindowMessage);
     // 握手：创建完成即向外部发送 ready 消息
     this.post('ready', null);
   }
@@ -38,8 +60,22 @@ class XiaolanSdkImpl implements XiaolanSdk {
     this.post('menu-change', payload);
   }
 
+  onAgentResult<T = unknown>(handler: AgentResultHandler<T>): () => void {
+    if (this.destroyed) {
+      console.warn('[ckc-xiaolan-sdk] 实例已销毁，onAgentResult 注册无效');
+      return () => {};
+    }
+    const wrapped = handler as AgentResultHandler;
+    this.agentResultHandlers.add(wrapped);
+    return () => {
+      this.agentResultHandlers.delete(wrapped);
+    };
+  }
+
   destroy(): void {
     this.destroyed = true;
+    window.removeEventListener('message', this.handleWindowMessage);
+    this.agentResultHandlers.clear();
   }
 
   /** 构造统一信封并发送给外部 */
@@ -74,6 +110,7 @@ class XiaolanSdkImpl implements XiaolanSdk {
  * @example
  * const sdk = createXiaolanSdk({ integrator: 'demo-app' });
  * sdk.notifyMenuChange({ key: 'user-mgmt', label: '用户管理' });
+ * sdk.onAgentResult((result) => console.log('agent 执行结果：', result));
  */
 export function createXiaolanSdk(options: XiaolanSdkOptions): XiaolanSdk {
   return new XiaolanSdkImpl(options);

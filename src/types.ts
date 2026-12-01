@@ -32,6 +32,22 @@ export interface MenuChangePayload {
   [key: string]: unknown;
 }
 
+/** agent 执行结果载荷，具体结构由接入方与平台约定 */
+export interface AgentResultPayload {
+  [key: string]: unknown;
+}
+
+/** 父级下发的 agent 执行结果消息结构 */
+export interface AgentResultMessage<T = unknown> {
+  /** 消息类型，固定为 'agent-result' */
+  type: 'agent-result';
+  /** 执行结果载荷 */
+  payload: T;
+}
+
+/** agent 执行结果回调 */
+export type AgentResultHandler<T = unknown> = (payload: T) => void;
+
 /** createXiaolanSdk 实例化配置 */
 export interface XiaolanSdkOptions {
   /** 接入方标识（必填），每条外发消息都会携带，用于父级区分来源 */
@@ -52,6 +68,12 @@ export interface XiaolanSdk {
   notifyMenuChange<T extends MenuChangePayload = MenuChangePayload>(
     payload: T,
   ): void;
-  /** 销毁实例，销毁后不再发送消息 */
+  /**
+   * 监听父级下发的 agent 执行结果。
+   * 父级需在收到 ready 握手消息后再发送；建议创建实例后尽快注册。
+   * @returns 取消监听的函数
+   */
+  onAgentResult<T = unknown>(handler: AgentResultHandler<T>): () => void;
+  /** 销毁实例，销毁后不再发送消息，并移除已注册的监听 */
   destroy(): void;
 }

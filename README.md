@@ -32,6 +32,11 @@ sdk.notifyMenuChange({
   path: ['系统管理', '用户管理'], // 可选：菜单层级路径（string 或 string[]）
 });
 
+// 接收父级下发的 agent 执行结果（父级在收到 ready 握手后发送）
+sdk.onAgentResult((result) => {
+  console.log('agent 执行结果：', result);
+});
+
 // 不再使用时销毁实例
 sdk.destroy();
 ```
@@ -97,6 +102,28 @@ window.addEventListener('message', (event) => {
 | `ready` | `createXiaolanSdk` 创建实例时自动发送（握手） | `null` |
 | `menu-change` | 调用 `notifyMenuChange` 时 | `MenuChangePayload` |
 
+### 父级下发消息（agent 执行结果）
+
+父级向 iframe 发送 agent 执行结果时，使用如下格式：
+
+```json
+{
+  "type": "agent-result",
+  "payload": {
+    "taskId": "task-001",
+    "success": true,
+    "result": {}
+  }
+}
+```
+
+| 字段 | 说明 |
+| --- | --- |
+| `type` | 固定为 `agent-result` |
+| `payload` | agent 执行结果载荷，具体结构由接入方与平台约定 |
+
+注意：**父级必须在收到 `ready` 握手消息后再发送**。SDK 在发送 `ready` 前就已注册监听，握手后立即下发也不会漏消息。
+
 ## API
 
 ### `createXiaolanSdk(options: XiaolanSdkOptions): XiaolanSdk`
@@ -117,7 +144,8 @@ window.addEventListener('message', (event) => {
 | 成员 | 说明 |
 | --- | --- |
 | `notifyMenuChange(payload)` | 菜单变动时调用，向父页面发送 `menu-change` 消息（`payload.key` 必填） |
-| `destroy()` | 销毁实例，之后不再发送消息 |
+| `onAgentResult(handler)` | 监听父级下发的 agent 执行结果，返回取消监听的函数 |
+| `destroy()` | 销毁实例，之后不再发送消息，并移除已注册的监听 |
 
 ### `SDK_VERSION`
 

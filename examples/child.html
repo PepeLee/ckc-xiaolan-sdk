@@ -51,6 +51,12 @@
     </section>
 
     <section>
+      <h3>4. 接收 agent 执行结果：sdk.onAgentResult(handler)</h3>
+      <p>父级在收到 ready 握手后发送 agent 执行结果，SDK 接收后回调：</p>
+      <pre id="agent-result">（暂无收到的执行结果）</pre>
+    </section>
+
+    <section>
       <h3>发送日志</h3>
       <div id="log">（暂无发送记录）</div>
     </section>
@@ -66,6 +72,7 @@
       // ---------------------------------------------------------------
 
       const logEl = document.getElementById('log');
+      const agentResultEl = document.getElementById('agent-result');
       // SDK 版本号（取自 package.json），便于开发调试时确认产物版本
       document.getElementById('sdk-version').textContent = CkcXiaolanSdk.SDK_VERSION;
       const statusOk = document.getElementById('status-ok');
@@ -85,6 +92,11 @@
       function createSdk() {
         sdk = CkcXiaolanSdk.createXiaolanSdk({
           integrator: 'demo', // 接入方标识（必填）
+        });
+        // 监听父级下发的 agent 执行结果（建议创建实例后尽快注册）
+        sdk.onAgentResult((result) => {
+          agentResultEl.textContent = JSON.stringify(result, null, 2);
+          log('收到 agent 执行结果');
         });
         statusOk.hidden = false;
         statusDestroyed.hidden = true;
