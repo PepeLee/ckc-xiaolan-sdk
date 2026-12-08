@@ -37,7 +37,7 @@
       // 父页面接收消息的标准写法：
       //   1. 通过 data.source === 'ckc-xiaolan-sdk' 过滤出 SDK 消息
       //   2. 通过 data.integrator 区分是哪一个接入方发的消息
-      //   3. 按 data.type 分发处理（'ready' 握手 / 'menu-change' 菜单变动）
+      //   3. 按 data.type 分发处理（'ready' 握手 / 'menu-change' 菜单变动 / 'token-expired' token 过期）
       // -----------------------------------------------------------------
       const logEl = document.getElementById('log');
       const emptyEl = document.getElementById('empty');
@@ -83,6 +83,14 @@
           countEl.textContent = String(count);
           renderMessage(data);
           console.log('菜单变动：', data.payload);
+        } else if (data.type === 'token-expired') {
+          // token 过期：按约定重新加载当前 iframe
+          renderMessage(data);
+          readyStatusEl.textContent = '未就绪（token 过期，iframe 重新加载中…）';
+          sendBtn.disabled = true;
+          const iframe = document.getElementById('child');
+          iframe.src = iframe.src;
+          console.log('token 过期，已重新加载 iframe');
         }
       });
 

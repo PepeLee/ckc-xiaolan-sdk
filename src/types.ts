@@ -1,8 +1,8 @@
 /** SDK 消息来源标识，父页面可用它过滤非本 SDK 的消息 */
 export const SDK_MESSAGE_SOURCE = 'ckc-xiaolan-sdk' as const;
 
-/** 消息类型，内置 'ready'（握手）与 'menu-change'（菜单变动），可扩展自定义类型 */
-export type XiaolanMessageType = 'ready' | 'menu-change' | (string & {});
+/** 消息类型，内置 'ready'（握手）、'menu-change'（菜单变动）与 'token-expired'（token 过期），可扩展自定义类型 */
+export type XiaolanMessageType = 'ready' | 'menu-change' | 'token-expired' | (string & {});
 
 /** 统一消息信封结构（postMessage 的 data） */
 export interface XiaolanMessage<T = unknown> {
@@ -75,6 +75,12 @@ export interface XiaolanSdk {
   notifyMenuChange<T extends MenuChangePayload = MenuChangePayload>(
     payload: T,
   ): void;
+  /**
+   * token 过期：iframe 内 token 过期时调用，
+   * 向外部父页面发送一条 type 为 'token-expired' 的消息（payload 为空），
+   * 父级收到后应重新加载/刷新当前 iframe。
+   */
+  notifyTokenExpired(): void;
   /** 销毁实例，销毁后不再发送消息，也不再接收父级消息 */
   destroy(): void;
 }

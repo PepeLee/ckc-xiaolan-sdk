@@ -57,6 +57,12 @@
     </section>
 
     <section>
+      <h3>5. token 过期：sdk.notifyTokenExpired()</h3>
+      <p>iframe 内 token 过期时调用，通知父级重新加载当前 iframe（payload 为空）：</p>
+      <button id="token-expired">发送 token 过期通知</button>
+    </section>
+
+    <section>
       <h3>发送日志</h3>
       <div id="log">（暂无发送记录）</div>
     </section>
@@ -144,6 +150,12 @@
         } catch (err) {
           log('校验失败（符合预期）：' + err.message);
         }
+      });
+
+      // token 过期：通知父级重新加载当前 iframe
+      document.getElementById('token-expired').addEventListener('click', () => {
+        sdk.notifyTokenExpired();
+        log('notifyTokenExpired → 已通知父级刷新 iframe');
       });
 
       // 3. 销毁 / 重新创建

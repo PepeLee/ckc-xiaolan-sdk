@@ -38,6 +38,9 @@ sdk.notifyMenuChange({
   path: ['系统管理', '用户管理'], // 可选：菜单层级路径（string 或 string[]）
 });
 
+// iframe 内 token 过期时，通知父级重新加载当前 iframe（payload 为空）
+sdk.notifyTokenExpired();
+
 // 不再使用时销毁实例
 sdk.destroy();
 ```
@@ -102,6 +105,7 @@ window.addEventListener('message', (event) => {
 | --- | --- | --- |
 | `ready` | `createXiaolanSdk` 创建实例时自动发送（握手） | `null` |
 | `menu-change` | 调用 `notifyMenuChange` 时 | `MenuChangePayload` |
+| `token-expired` | 调用 `notifyTokenExpired` 时（iframe 内 token 过期），父级收到后重新加载 iframe | `null` |
 
 ### 父级下发消息（agent 执行结果）
 
@@ -148,6 +152,7 @@ window.addEventListener('message', (event) => {
 | 成员 | 说明 |
 | --- | --- |
 | `notifyMenuChange(payload)` | 菜单变动时调用，向父页面发送 `menu-change` 消息（`payload.key` 必填） |
+| `notifyTokenExpired()` | token 过期时调用，向父页面发送 `token-expired` 消息（payload 为空），父级收到后重新加载 iframe |
 | `destroy()` | 销毁实例，之后不再发送消息，也不再接收父级消息 |
 
 ### `SDK_VERSION`

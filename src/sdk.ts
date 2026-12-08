@@ -61,6 +61,11 @@ class XiaolanSdkImpl<T> implements XiaolanSdk {
     this.post('menu-change', payload);
   }
 
+  notifyTokenExpired(): void {
+    // payload 为空，父级收到后应重新加载/刷新当前 iframe
+    this.post('token-expired', null);
+  }
+
   destroy(): void {
     this.destroyed = true;
     window.removeEventListener('message', this.handleWindowMessage);
