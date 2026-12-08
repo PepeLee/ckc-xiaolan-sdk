@@ -1,6 +1,6 @@
 {
   "name": "ckc-xiaolan-sdk",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "iframe 与父页面 postMessage 通信 SDK（TypeScript + Vite，UMD + ESM）",
   "license": "MIT",
   "main": "./dist/xiaolan-sdk.umd.js",
